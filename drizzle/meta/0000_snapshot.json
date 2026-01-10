@@ -1,0 +1,734 @@
+{
+  "id": "614eb2c3-ad35-47c6-88db-7eda49d1ae7c",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.academic_session": {
+      "name": "academic_session",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "start_date": {
+          "name": "start_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.auth_session": {
+      "name": "auth_session",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "auth_session_user_id_user_id_fk": {
+          "name": "auth_session_user_id_user_id_fk",
+          "tableFrom": "auth_session",
+          "tableTo": "user",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.competition": {
+      "name": "competition",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "date": {
+          "name": "date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "session_id": {
+          "name": "session_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "university_id": {
+          "name": "university_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "competition_session_id_academic_session_id_fk": {
+          "name": "competition_session_id_academic_session_id_fk",
+          "tableFrom": "competition",
+          "tableTo": "academic_session",
+          "columnsFrom": [
+            "session_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "competition_university_id_university_id_fk": {
+          "name": "competition_university_id_university_id_fk",
+          "tableFrom": "competition",
+          "tableTo": "university",
+          "columnsFrom": [
+            "university_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.competition_group": {
+      "name": "competition_group",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "competition_id": {
+          "name": "competition_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "event": {
+          "name": "event",
+          "type": "wca_event",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "round": {
+          "name": "round",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "group": {
+          "name": "group",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "competition_group_competition_id_competition_id_fk": {
+          "name": "competition_group_competition_id_competition_id_fk",
+          "tableFrom": "competition_group",
+          "tableTo": "competition",
+          "columnsFrom": [
+            "competition_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "competition_group_competition_id_event_round_group_unique": {
+          "name": "competition_group_competition_id_event_round_group_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "competition_id",
+            "event",
+            "round",
+            "group"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "round_valid": {
+          "name": "round_valid",
+          "value": "\"competition_group\".\"round\" > 0"
+        },
+        "group_valid": {
+          "name": "group_valid",
+          "value": "\"competition_group\".\"group\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.competitor": {
+      "name": "competitor",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "university_id": {
+          "name": "university_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "competitor_university_id_university_id_fk": {
+          "name": "competitor_university_id_university_id_fk",
+          "tableFrom": "competitor",
+          "tableTo": "university",
+          "columnsFrom": [
+            "university_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.competition_registration": {
+      "name": "competition_registration",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "competitor_id": {
+          "name": "competitor_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "competition_id": {
+          "name": "competition_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "university_id": {
+          "name": "university_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "competition_registration_competitor_id_competitor_id_fk": {
+          "name": "competition_registration_competitor_id_competitor_id_fk",
+          "tableFrom": "competition_registration",
+          "tableTo": "competitor",
+          "columnsFrom": [
+            "competitor_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "competition_registration_competition_id_competition_id_fk": {
+          "name": "competition_registration_competition_id_competition_id_fk",
+          "tableFrom": "competition_registration",
+          "tableTo": "competition",
+          "columnsFrom": [
+            "competition_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "competition_registration_university_id_university_id_fk": {
+          "name": "competition_registration_university_id_university_id_fk",
+          "tableFrom": "competition_registration",
+          "tableTo": "university",
+          "columnsFrom": [
+            "university_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "competitor_competition_unique": {
+          "name": "competitor_competition_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "competitor_id",
+            "competition_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.user": {
+      "name": "user",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "password_hash": {
+          "name": "password_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "permission_level": {
+          "name": "permission_level",
+          "type": "permission_level",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "user_email_unique": {
+          "name": "user_email_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "email"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.ranking": {
+      "name": "ranking",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "competitor_id": {
+          "name": "competitor_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "computed_after_competition": {
+          "name": "computed_after_competition",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "event": {
+          "name": "event",
+          "type": "wca_event",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "value": {
+          "name": "value",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "ranking_competitor_id_competitor_id_fk": {
+          "name": "ranking_competitor_id_competitor_id_fk",
+          "tableFrom": "ranking",
+          "tableTo": "competitor",
+          "columnsFrom": [
+            "competitor_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "ranking_computed_after_competition_competition_id_fk": {
+          "name": "ranking_computed_after_competition_competition_id_fk",
+          "tableFrom": "ranking",
+          "tableTo": "competition",
+          "columnsFrom": [
+            "computed_after_competition"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "ranking_competitor_id_computed_after_competition_event_unique": {
+          "name": "ranking_competitor_id_computed_after_competition_event_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "competitor_id",
+            "computed_after_competition",
+            "event"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ranking_valid": {
+          "name": "ranking_valid",
+          "value": "\"ranking\".\"value\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.result": {
+      "name": "result",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "competition_group_id": {
+          "name": "competition_group_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "competition_registration_id": {
+          "name": "competition_registration_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "time_1": {
+          "name": "time_1",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "time_2": {
+          "name": "time_2",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "time_3": {
+          "name": "time_3",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "time_4": {
+          "name": "time_4",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "time_5": {
+          "name": "time_5",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "single": {
+          "name": "single",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "average": {
+          "name": "average",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "result_competition_group_id_competition_group_id_fk": {
+          "name": "result_competition_group_id_competition_group_id_fk",
+          "tableFrom": "result",
+          "tableTo": "competition_group",
+          "columnsFrom": [
+            "competition_group_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "result_competition_registration_id_competition_registration_id_fk": {
+          "name": "result_competition_registration_id_competition_registration_id_fk",
+          "tableFrom": "result",
+          "tableTo": "competition_registration",
+          "columnsFrom": [
+            "competition_registration_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "time1_valid": {
+          "name": "time1_valid",
+          "value": "\"result\".\"time_1\" >= -2"
+        },
+        "time2_valid": {
+          "name": "time2_valid",
+          "value": "\"result\".\"time_2\" >= -2"
+        },
+        "time3_valid": {
+          "name": "time3_valid",
+          "value": "\"result\".\"time_3\" >= -2"
+        },
+        "time4_valid": {
+          "name": "time4_valid",
+          "value": "\"result\".\"time_4\" >= -2"
+        },
+        "time5_valid": {
+          "name": "time5_valid",
+          "value": "\"result\".\"time_5\" >= -2"
+        },
+        "single_valid": {
+          "name": "single_valid",
+          "value": "\"result\".\"single\" >= -2"
+        },
+        "average_valid": {
+          "name": "average_valid",
+          "value": "\"result\".\"average\" >= -2"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.scramble": {
+      "name": "scramble",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "competition_group_id": {
+          "name": "competition_group_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "scramble_num": {
+          "name": "scramble_num",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "scramble": {
+          "name": "scramble",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "scramble_competition_group_id_competition_group_id_fk": {
+          "name": "scramble_competition_group_id_competition_group_id_fk",
+          "tableFrom": "scramble",
+          "tableTo": "competition_group",
+          "columnsFrom": [
+            "competition_group_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "unique_scramble_num_per_set": {
+          "name": "unique_scramble_num_per_set",
+          "nullsNotDistinct": false,
+          "columns": [
+            "competition_group_id",
+            "scramble_num"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.university": {
+      "name": "university",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "university_name_unique": {
+          "name": "university_name_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "name"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}
